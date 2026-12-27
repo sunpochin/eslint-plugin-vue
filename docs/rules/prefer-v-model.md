@@ -33,6 +33,8 @@ In Vue 3, `:foo="bar" @update:foo="bar = $event"` can be simplified to `v-model:
   <my-component :foo="bar" @update:foo="bar = $event" />
   <my-component v-bind:foo="bar" v-on:update:foo="bar = $event" />
   <my-component :foo="bar" @update:foo="(val) => bar = val" />
+  <my-component :model-value @update:model-value="modelValue = $event" />
+  <my-component :foo @update:foo="foo = $event" />
 </template>
 ```
 

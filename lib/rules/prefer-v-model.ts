@@ -26,12 +26,10 @@ function getUpdateEventPropName(onDirective: VDirective): string | null {
  * Matches: `bar = $event` or `(param) => bar = param`
  */
 function isMirrorAssignment(
-  bindExpr: Expression,
+  bindText: string,
   onExpr: VOnExpression | Expression,
   sourceCode: SourceCode
 ): boolean {
-  const bindText = sourceCode.getText(bindExpr as ASTNode)
-
   // Form A: VOnExpression with "bar = $event"
   if (onExpr.type === 'VOnExpression') {
     const statements = onExpr.body
@@ -152,9 +150,22 @@ export default {
             bindExpr.type === 'VFilterSequenceExpression' ||
             bindExpr.type === 'VForExpression' ||
             bindExpr.type === 'VOnExpression' ||
-            bindExpr.type === 'VSlotScopeExpression' ||
+            bindExpr.type === 'VSlotScopeExpression'
+          ) {
+            continue
+          }
+
+          // For Vue 3.4 v-bind same-name shorthand (e.g. `:model-value`),
+          // `sourceCode.getText` yields the raw unquoted attribute name (`model-value`)
+          // instead of the resolved camelCase identifier (`modelValue`).
+          const isSameNameShorthand = utils.isVBindSameNameShorthand(bindDir)
+          const bindText = isSameNameShorthand
+            ? bindDir.value.expression.name
+            : sourceCode.getText(bindExpr as ASTNode)
+
+          if (
             !isMirrorAssignment(
-              bindExpr,
+              bindText,
               onExpr as VOnExpression | Expression,
               sourceCode
             )
@@ -166,7 +177,9 @@ export default {
           const vModelName = isModelValue ? 'v-model' : `v-model:${propName}`
           const eventName = getUpdateEventPropName(matchingOnDir) ?? propName
 
-          const bindValueText = sourceCode.getText(bindDir.value as ASTNode)
+          const bindValueText = isSameNameShorthand
+            ? `"${bindText}"`
+            : sourceCode.getText(bindDir.value as ASTNode)
           const vModelText = `${vModelName}=${bindValueText}`
 
           context.report({

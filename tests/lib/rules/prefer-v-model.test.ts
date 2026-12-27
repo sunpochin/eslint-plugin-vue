@@ -26,7 +26,10 @@ tester.run('prefer-v-model', rule, {
     '<template><my-component :foo="bar" @update:foo="bar += $event" /></template>',
     '<template><my-component :foo="bar" @update:foo="(val) => { bar = val; doSomething() }" /></template>',
     '<template><my-component :foo="bar" @update:foo="(val, extra) => bar = val" /></template>',
-    '<template><my-component :[prop]="bar" @update:foo="bar = $event" /></template>'
+    '<template><my-component :[prop]="bar" @update:foo="bar = $event" /></template>',
+    '<template><my-component :foo @update:foo="bar = $event" /></template>',
+    '<template><my-component :model-value @update:model-value="foo = $event" /></template>',
+    '<template><my-component :model-value /></template>'
   ],
   invalid: [
     // <template><my-component :modelValue="foo" @update:modelValue="foo = $event" /></template>
@@ -216,6 +219,165 @@ tester.run('prefer-v-model', rule, {
               desc: 'Replace with `v-model:bar`.',
               output:
                 '<template><my-component :foo="a" @update:foo="a = $event" v-model:bar="b" /></template>'
+            }
+          ]
+        }
+      ]
+    },
+    // Vue 3.4 v-bind same-name shorthand
+    {
+      code: '<template><my-component :foo @update:foo="foo = $event" /></template>',
+      errors: [
+        {
+          message: 'Prefer `v-model:foo` over the `:foo`/`@update:foo` pair.',
+          line: 1,
+          column: 25,
+          endLine: 1,
+          endColumn: 29,
+          suggestions: [
+            {
+              desc: 'Replace with `v-model:foo`.',
+              output: '<template><my-component v-model:foo="foo" /></template>'
+            }
+          ]
+        }
+      ]
+    },
+    {
+      code: '<template><my-component :modelValue @update:modelValue="modelValue = $event" /></template>',
+      errors: [
+        {
+          message:
+            'Prefer `v-model` over the `:modelValue`/`@update:modelValue` pair.',
+          line: 1,
+          column: 25,
+          endLine: 1,
+          endColumn: 36,
+          suggestions: [
+            {
+              desc: 'Replace with `v-model`.',
+              output:
+                '<template><my-component v-model="modelValue" /></template>'
+            }
+          ]
+        }
+      ]
+    },
+    {
+      code: '<template><my-component :model-value @update:model-value="modelValue = $event" /></template>',
+      errors: [
+        {
+          message:
+            'Prefer `v-model` over the `:model-value`/`@update:model-value` pair.',
+          line: 1,
+          column: 25,
+          endLine: 1,
+          endColumn: 37,
+          suggestions: [
+            {
+              desc: 'Replace with `v-model`.',
+              output:
+                '<template><my-component v-model="modelValue" /></template>'
+            }
+          ]
+        }
+      ]
+    },
+    {
+      code: '<template><my-component :model-value @update:modelValue="modelValue = $event" /></template>',
+      errors: [
+        {
+          message:
+            'Prefer `v-model` over the `:model-value`/`@update:modelValue` pair.',
+          line: 1,
+          column: 25,
+          endLine: 1,
+          endColumn: 37,
+          suggestions: [
+            {
+              desc: 'Replace with `v-model`.',
+              output:
+                '<template><my-component v-model="modelValue" /></template>'
+            }
+          ]
+        }
+      ]
+    },
+    {
+      code: '<template><my-component :foo-bar @update:foo-bar="fooBar = $event" /></template>',
+      errors: [
+        {
+          message:
+            'Prefer `v-model:foo-bar` over the `:foo-bar`/`@update:foo-bar` pair.',
+          line: 1,
+          column: 25,
+          endLine: 1,
+          endColumn: 33,
+          suggestions: [
+            {
+              desc: 'Replace with `v-model:foo-bar`.',
+              output:
+                '<template><my-component v-model:foo-bar="fooBar" /></template>'
+            }
+          ]
+        }
+      ]
+    },
+    {
+      code: '<template><my-component v-bind:model-value v-on:update:model-value="modelValue = $event" /></template>',
+      errors: [
+        {
+          message:
+            'Prefer `v-model` over the `:model-value`/`@update:model-value` pair.',
+          line: 1,
+          column: 25,
+          endLine: 1,
+          endColumn: 43,
+          suggestions: [
+            {
+              desc: 'Replace with `v-model`.',
+              output:
+                '<template><my-component v-model="modelValue" /></template>'
+            }
+          ]
+        }
+      ]
+    },
+    {
+      code: '<template><my-component :model-value @update:model-value="(val) => modelValue = val" /></template>',
+      errors: [
+        {
+          message:
+            'Prefer `v-model` over the `:model-value`/`@update:model-value` pair.',
+          line: 1,
+          column: 25,
+          endLine: 1,
+          endColumn: 37,
+          suggestions: [
+            {
+              desc: 'Replace with `v-model`.',
+              output:
+                '<template><my-component v-model="modelValue" /></template>'
+            }
+          ]
+        }
+      ]
+    },
+    {
+      code: '<template><my-component @update:model-value="modelValue = $event" :model-value /></template>',
+      errors: [
+        {
+          message:
+            'Prefer `v-model` over the `:model-value`/`@update:model-value` pair.',
+          line: 1,
+          column: 67,
+          endLine: 1,
+          endColumn: 79,
+          suggestions: [
+            {
+              desc: 'Replace with `v-model`.',
+              output:
+                '<template><my-component v-model="modelValue" /></template>'
             }
           ]
         }
