@@ -129,6 +129,32 @@ tester.run('define-props-declaration', rule, {
           parser: require.resolve('@typescript-eslint/parser')
         }
       }
+    },
+    {
+      filename: 'test.vue',
+      code: `
+      <script setup lang="tsx">
+      const props = defineProps<{
+        kind: string;
+      }>()
+      const model = defineModel<string>()
+      </script>
+      `,
+      languageOptions: {
+        parserOptions: {
+          parser: require.resolve('@typescript-eslint/parser')
+        }
+      }
+    },
+    {
+      filename: 'test.vue',
+      code: `
+      <script setup lang="jsx">
+      const props = defineProps({
+        kind: { type: String },
+      })
+      </script>
+      `
     }
   ],
   invalid: [
@@ -283,6 +309,71 @@ tester.run('define-props-declaration', rule, {
           column: 26,
           endLine: 4,
           endColumn: 70
+        }
+      ]
+    },
+    {
+      filename: 'test.vue',
+      code: `
+      <script setup lang="tsx">
+      const props = defineProps({
+        kind: { type: String },
+      })
+      const model = defineModel({ type: String })
+      </script>
+      `,
+      languageOptions: {
+        parserOptions: {
+          parser: require.resolve('@typescript-eslint/parser')
+        }
+      },
+      errors: [
+        {
+          message: 'Use type-based declaration instead of runtime declaration.',
+          line: 3,
+          column: 21,
+          endLine: 5,
+          endColumn: 9
+        },
+        {
+          message: 'Use type-based declaration instead of runtime declaration.',
+          line: 6,
+          column: 21,
+          endLine: 6,
+          endColumn: 50
+        }
+      ]
+    },
+    {
+      filename: 'test.vue',
+      code: `
+      <script setup lang="tsx">
+      const props = defineProps<{
+        kind: string;
+      }>()
+      const model = defineModel<string>()
+      </script>
+      `,
+      options: ['runtime'],
+      languageOptions: {
+        parserOptions: {
+          parser: require.resolve('@typescript-eslint/parser')
+        }
+      },
+      errors: [
+        {
+          message: 'Use runtime declaration instead of type-based declaration.',
+          line: 3,
+          column: 21,
+          endLine: 5,
+          endColumn: 11
+        },
+        {
+          message: 'Use runtime declaration instead of type-based declaration.',
+          line: 6,
+          column: 21,
+          endLine: 6,
+          endColumn: 42
         }
       ]
     }

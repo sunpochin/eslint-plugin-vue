@@ -135,6 +135,30 @@ tester.run('define-emits-declaration', rule, {
           parser: require.resolve('@typescript-eslint/parser')
         }
       }
+    },
+    {
+      filename: 'test.vue',
+      code: `
+        <script setup lang="tsx">
+        const emit = defineEmits<{
+          (e: 'change', id: number): void
+          (e: 'update', value: string): void
+        }>()
+        </script>
+       `,
+      languageOptions: {
+        parserOptions: {
+          parser: require.resolve('@typescript-eslint/parser')
+        }
+      }
+    },
+    {
+      filename: 'test.vue',
+      code: `
+        <script setup lang="jsx">
+        const emit = defineEmits(['change', 'update'])
+        </script>
+       `
     }
   ],
   invalid: [
@@ -305,6 +329,51 @@ tester.run('define-emits-declaration', rule, {
           column: 34,
           endLine: 3,
           endColumn: 67
+        }
+      ]
+    },
+    {
+      filename: 'test.vue',
+      code: `
+       <script setup lang="tsx">
+       const emit = defineEmits(['change', 'update'])
+       </script>
+       `,
+      languageOptions: {
+        parserOptions: {
+          parser: require.resolve('@typescript-eslint/parser')
+        }
+      },
+      errors: [
+        {
+          message: 'Use type based declaration instead of runtime declaration.',
+          line: 3,
+          column: 21,
+          endLine: 3,
+          endColumn: 54
+        }
+      ]
+    },
+    {
+      filename: 'test.vue',
+      code: `
+        <script setup lang="tsx">
+        const emit = defineEmits<{ (e: 'change', id: number): void }>()
+        </script>
+       `,
+      options: ['runtime'],
+      languageOptions: {
+        parserOptions: {
+          parser: require.resolve('@typescript-eslint/parser')
+        }
+      },
+      errors: [
+        {
+          message: 'Use runtime declaration instead of type based declaration.',
+          line: 3,
+          column: 22,
+          endLine: 3,
+          endColumn: 72
         }
       ]
     }
