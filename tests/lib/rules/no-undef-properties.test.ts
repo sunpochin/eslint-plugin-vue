@@ -958,6 +958,25 @@ tester.run('no-undef-properties', rule, {
       };
       </script>
       `
+    },
+    {
+      filename: 'test.vue',
+      code: `
+      <script setup>
+      const { foo = 'default', bar: baz, ...rest } = defineProps({ foo: String, bar: Number })
+      </script>
+      <template>
+        <div>{{ foo }} {{ baz }} {{ rest }}</div>
+      </template>
+      `
+    },
+    {
+      code: `
+      <script setup lang="ts">
+      const { foo = 'default', bar: baz = 1 } = defineProps<{ foo?: string; bar?: number }>()
+      </script>
+      `,
+      ...getTypeScriptFixtureTestOptions()
     }
   ],
 
@@ -2164,6 +2183,76 @@ tester.run('no-undef-properties', rule, {
           column: 33,
           endLine: 3,
           endColumn: 34
+        }
+      ]
+    },
+    {
+      filename: 'test.vue',
+      code: `
+      <script setup>
+      const { unknownProp } = defineProps({ foo: String })
+      </script>
+      `,
+      errors: [
+        {
+          message: "'unknownProp' is not defined in props.",
+          line: 3,
+          column: 15,
+          endLine: 3,
+          endColumn: 26
+        }
+      ]
+    },
+    {
+      code: `
+      <script setup lang="ts">
+      const { unknownProp = 'default' } = defineProps<{ foo: string }>()
+      </script>
+      `,
+      ...getTypeScriptFixtureTestOptions(),
+      errors: [
+        {
+          message: "'unknownProp' is not defined in props.",
+          line: 3,
+          column: 15,
+          endLine: 3,
+          endColumn: 26
+        }
+      ]
+    },
+    {
+      filename: 'test.vue',
+      code: `
+      <script setup>
+      const { unknownProp: localName } = defineProps({ foo: String })
+      </script>
+      `,
+      errors: [
+        {
+          message: "'unknownProp' is not defined.",
+          line: 3,
+          column: 15,
+          endLine: 3,
+          endColumn: 26
+        }
+      ]
+    },
+    {
+      filename: 'test.vue',
+      code: `
+      <script setup>
+      const props = defineProps({ foo: String })
+      const localVar = 1
+      watch(() => props.localVar, () => {})
+      </script>
+      `,
+      errors: [
+        {
+          message: "'localVar' is not defined in props.",
+          line: 5,
+          column: 25,
+          endLine: 5,
+          endColumn: 33
         }
       ]
     }

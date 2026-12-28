@@ -465,7 +465,9 @@ export default {
           const pattern = target.parent.id
           const propertyReferences =
             propertyReferenceExtractor.extractFromPattern(pattern)
-          ctx.verifyReferences(propertyReferences)
+          // Check against props only (`isProps: true`) so destructuring a name
+          // that exists in `<script setup>` scope is not treated as defined.
+          ctx.verifyReferences(propertyReferences, { isProps: true })
         },
         onDefineModelEnter(_node, model) {
           const ctx = getVueComponentContext(programNode)
