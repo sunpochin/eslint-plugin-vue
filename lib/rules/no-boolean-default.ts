@@ -89,7 +89,7 @@ export default {
             verifyDefaultExpression(defaultNode, isMultipleTypes)
           }
         }
-      } else if (prop.type === 'type') {
+      } else if (prop.type === 'type' || prop.type === 'infer-type') {
         if (!prop.types.includes('Boolean')) {
           return
         }

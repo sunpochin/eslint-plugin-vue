@@ -4,6 +4,7 @@
  */
 import rule from '../../../lib/rules/no-boolean-default'
 import { RuleTester } from '../../eslint-compat'
+import { getTypeScriptFixtureTestOptions } from '../../test-utils/typescript'
 import vueEslintParser from 'vue-eslint-parser'
 
 const ruleTester = new RuleTester({
@@ -459,6 +460,27 @@ ruleTester.run('no-boolean-default', rule, {
           parser: require.resolve('@typescript-eslint/parser')
         }
       }
+    },
+    {
+      code: `
+      <script setup lang="ts">
+      import type { Props1 } from './test01'
+      const { baz = false } = defineProps<Props1>()
+      </script>
+      `,
+      options: ['default-false'],
+      ...getTypeScriptFixtureTestOptions()
+    },
+    {
+      code: `
+      <script setup lang="ts">
+      interface Base {
+        flag?: boolean | string
+      }
+      const { flag = 'yes' } = defineProps<Pick<Base, 'flag'>>()
+      </script>
+      `,
+      ...getTypeScriptFixtureTestOptions()
     }
   ],
 
@@ -979,6 +1001,67 @@ ruleTester.run('no-boolean-default', rule, {
           line: 7,
           column: 14,
           endLine: 7,
+          endColumn: 19
+        }
+      ]
+    },
+    {
+      code: `
+      <script setup lang="ts">
+      import type { Props1 } from './test01'
+      const { baz = true } = defineProps<Props1>()
+      </script>
+      `,
+      ...getTypeScriptFixtureTestOptions(),
+      errors: [
+        {
+          message:
+            'Boolean prop should not set a default (Vue defaults it to false).',
+          line: 4,
+          column: 21,
+          endLine: 4,
+          endColumn: 25
+        }
+      ]
+    },
+    {
+      code: `
+      <script setup lang="ts">
+      interface Base {
+        flag?: boolean
+      }
+      const { flag = true } = defineProps<Pick<Base, 'flag'>>()
+      </script>
+      `,
+      ...getTypeScriptFixtureTestOptions(),
+      errors: [
+        {
+          message:
+            'Boolean prop should not set a default (Vue defaults it to false).',
+          line: 6,
+          column: 22,
+          endLine: 6,
+          endColumn: 26
+        }
+      ]
+    },
+    {
+      code: `
+      <script setup lang="ts">
+      import type { Props1 } from './test01'
+      withDefaults(defineProps<Props1>(), {
+        baz: false
+      })
+      </script>
+      `,
+      ...getTypeScriptFixtureTestOptions(),
+      errors: [
+        {
+          message:
+            'Boolean prop should not set a default (Vue defaults it to false).',
+          line: 5,
+          column: 14,
+          endLine: 5,
           endColumn: 19
         }
       ]
