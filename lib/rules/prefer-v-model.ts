@@ -142,10 +142,12 @@ export default {
             continue
           }
 
-          const bindExpr = bindDir.value?.expression
+          const bindValue = bindDir.value
+          const bindExpr = bindValue?.expression
           const onExpr = matchingOnDir.value?.expression
           if (
             !onExpr ||
+            !bindValue ||
             !bindExpr ||
             bindExpr.type === 'VFilterSequenceExpression' ||
             bindExpr.type === 'VForExpression' ||
@@ -156,12 +158,12 @@ export default {
           }
 
           // For Vue 3.4 v-bind same-name shorthand (e.g. `:model-value`),
-          // `sourceCode.getText` yields the raw unquoted attribute name (`model-value`)
+          // slicing the raw source yields the attribute name (`model-value`)
           // instead of the resolved camelCase identifier (`modelValue`).
           const isSameNameShorthand = utils.isVBindSameNameShorthand(bindDir)
           const bindText = isSameNameShorthand
             ? bindDir.value.expression.name
-            : sourceCode.getText(bindExpr as ASTNode)
+            : sourceCode.text.slice(bindExpr.range[0], bindExpr.range[1])
 
           if (
             !isMirrorAssignment(
@@ -179,7 +181,7 @@ export default {
 
           const bindValueText = isSameNameShorthand
             ? `"${bindText}"`
-            : sourceCode.getText(bindDir.value as ASTNode)
+            : sourceCode.text.slice(bindValue.range[0], bindValue.range[1])
           const vModelText = `${vModelName}=${bindValueText}`
 
           context.report({
