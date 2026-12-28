@@ -569,6 +569,61 @@ ruleTester.run('no-dupe-keys', rule, {
       languageOptions: { parser: vueEslintParser }
     },
     {
+      filename: 'test.vue',
+      code: `
+      <script setup>
+      const { foo: renamedFoo = 1, bar: renamedBar = 'a' } = defineProps(['foo', 'bar'])
+      const foo = 42
+      const bar = 'hello'
+      </script>
+      `,
+      languageOptions: { parser: vueEslintParser }
+    },
+    {
+      filename: 'test.vue',
+      code: `
+      <script setup lang="ts">
+      const { foo: renamedFoo = 1, 'bar': renamedBar = 'a' } = defineProps<{
+        foo?: number
+        bar?: string
+      }>()
+      const foo = 2
+      const bar = 'b'
+      </script>
+      `,
+      languageOptions: {
+        parser: vueEslintParser,
+        parserOptions: { parser: require.resolve('@typescript-eslint/parser') }
+      }
+    },
+    {
+      filename: 'test.vue',
+      code: `
+      <script setup>
+      const {
+        'foo': renamedFoo,
+        'bar': renamedBar = 1,
+        ['baz']: renamedBaz = 2,
+        [\`qux\`]: renamedQux = 3
+      } = defineProps(['foo', 'bar', 'baz', 'qux'])
+      const foo = 1
+      const bar = 2
+      const baz = 3
+      const qux = 4
+      </script>
+      `,
+      languageOptions: { parser: vueEslintParser }
+    },
+    {
+      filename: 'test.vue',
+      code: `
+      <script setup>
+      const { 'foo': foo = 1 } = defineProps(['foo'])
+      </script>
+      `,
+      languageOptions: { parser: vueEslintParser }
+    },
+    {
       code: `
       <script setup lang="ts">
       import {Props2 as Props} from './test01'
@@ -1497,6 +1552,87 @@ ruleTester.run('no-dupe-keys', rule, {
           column: 13,
           endLine: 5,
           endColumn: 24
+        }
+      ]
+    },
+    {
+      filename: 'test.vue',
+      code: `
+      <script setup>
+      const { foo: renamedFoo = 1 } = defineProps(['foo', 'bar'])
+      const foo = 'foo'
+      const bar = 'bar'
+      </script>
+      `,
+      languageOptions: { parser: vueEslintParser },
+      errors: [
+        {
+          message:
+            "Duplicate key 'bar'. May cause name collision in script or template tag.",
+          line: 5,
+          column: 13,
+          endLine: 5,
+          endColumn: 24
+        }
+      ]
+    },
+    {
+      filename: 'test.vue',
+      code: `
+      <script setup>
+      const { 'foo': bar = 1 } = defineProps(['foo', 'bar'])
+      const foo = 'foo'
+      </script>
+      `,
+      languageOptions: { parser: vueEslintParser },
+      errors: [
+        {
+          message:
+            "Duplicate key 'bar'. May cause name collision in script or template tag.",
+          line: 3,
+          column: 13,
+          endLine: 3,
+          endColumn: 61
+        }
+      ]
+    },
+    {
+      filename: 'test.vue',
+      code: `
+      <script setup>
+      const key = 'other'
+      const { [key]: renamed } = defineProps(['key', 'other'])
+      </script>
+      `,
+      languageOptions: { parser: vueEslintParser },
+      errors: [
+        {
+          message:
+            "Duplicate key 'key'. May cause name collision in script or template tag.",
+          line: 3,
+          column: 13,
+          endLine: 3,
+          endColumn: 26
+        }
+      ]
+    },
+    {
+      filename: 'test.vue',
+      code: `
+      <script setup>
+      const { foo: renamedFoo = 1 } = defineProps(['foo'])
+      const model = defineModel('foo')
+      </script>
+      `,
+      languageOptions: { parser: vueEslintParser },
+      errors: [
+        {
+          message:
+            "Duplicate key 'foo'. May cause name collision in script or template tag.",
+          line: 4,
+          column: 33,
+          endLine: 4,
+          endColumn: 38
         }
       ]
     },

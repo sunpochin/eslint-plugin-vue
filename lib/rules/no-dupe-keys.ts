@@ -140,12 +140,16 @@ function collectRenamedProps(pattern: Pattern | null): Set<string> {
   for (const prop of pattern.properties) {
     if (prop.type !== 'Property') continue
 
-    if (
-      prop.key.type === 'Identifier' &&
-      prop.value.type === 'Identifier' &&
-      prop.key.name !== prop.value.name
-    ) {
-      renamedProps.add(prop.key.name)
+    // Use static property name to support string/computed static keys
+    // and avoid treating non-static computed identifiers as literal prop names.
+    const key = utils.getStaticPropertyName(prop)
+    if (key === null) continue
+
+    // Unwrap default values (`foo: renamedFoo = 1`) before checking the local binding.
+    const value =
+      prop.value.type === 'AssignmentPattern' ? prop.value.left : prop.value
+    if (value.type === 'Identifier' && key !== value.name) {
+      renamedProps.add(key)
     }
   }
 
