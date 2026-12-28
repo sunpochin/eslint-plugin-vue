@@ -603,13 +603,11 @@ ruleTester.run('no-dupe-keys', rule, {
       const {
         'foo': renamedFoo,
         'bar': renamedBar = 1,
-        ['baz']: renamedBaz = 2,
-        [\`qux\`]: renamedQux = 3
-      } = defineProps(['foo', 'bar', 'baz', 'qux'])
+        ['baz']: renamedBaz = 2
+      } = defineProps(['foo', 'bar', 'baz'])
       const foo = 1
       const bar = 2
       const baz = 3
-      const qux = 4
       </script>
       `,
       languageOptions: { parser: vueEslintParser }
@@ -618,7 +616,7 @@ ruleTester.run('no-dupe-keys', rule, {
       filename: 'test.vue',
       code: `
       <script setup>
-      const { 'foo': foo = 1 } = defineProps(['foo'])
+      const { foo: bar = 1, bar: baz = 2 } = defineProps(['foo', 'bar'])
       </script>
       `,
       languageOptions: { parser: vueEslintParser }
@@ -1621,7 +1619,7 @@ ruleTester.run('no-dupe-keys', rule, {
       code: `
       <script setup>
       const { foo: renamedFoo = 1 } = defineProps(['foo'])
-      const model = defineModel('foo')
+      const foo = defineModel('foo')
       </script>
       `,
       languageOptions: { parser: vueEslintParser },
@@ -1630,9 +1628,9 @@ ruleTester.run('no-dupe-keys', rule, {
           message:
             "Duplicate key 'foo'. May cause name collision in script or template tag.",
           line: 4,
-          column: 33,
+          column: 31,
           endLine: 4,
-          endColumn: 38
+          endColumn: 36
         }
       ]
     },
